@@ -1,0 +1,365 @@
+@page "/guide"
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@implements IDisposable
+
+<PageTitle>Italian tenses explained · Coniuga</PageTitle>
+
+<article class="guide">
+    <header class="guide-head">
+        <h1>Italian tenses explained</h1>
+        <p class="lede">
+            What each mood and tense is for, how the regular forms are built, and a few examples.
+            Every table on a verb page links here.
+        </p>
+        <nav class="toc" aria-label="Contents">
+            <a href="guide#basics">The basics</a>
+            @foreach (var mood in Moods)
+            {
+                <a href="guide#@mood.Id">@mood.Name</a>
+            }
+            <a href="guide#forme-indefinite">Infinitive, gerund, participles</a>
+            <a href="guide#riflessivi">Reflexive verbs</a>
+        </nav>
+    </header>
+
+    <section id="basics" class="guide-section">
+        <h2>The basics</h2>
+        <dl class="facts">
+            <dt>Three conjugations</dt>
+            <dd>
+                Verbs are grouped by the ending of the infinitive: <em lang="it">-are</em> (<em lang="it">parlare</em>),
+                <em lang="it">-ere</em> (<em lang="it">credere</em>) and <em lang="it">-ire</em> (<em lang="it">dormire</em>).
+                Remove the ending to get the stem (<em lang="it">parl-</em>) and add the endings of the tense.
+                Many <em lang="it">-ire</em> verbs add <em lang="it">-isc-</em> in the present, except for <em>noi</em> and <em>voi</em>:
+                <em lang="it">capire → capisco, capisci, capisce, capiamo, capite, capiscono</em>.
+            </dd>
+
+            <dt>Six persons</dt>
+            <dd>
+                <em lang="it">io</em> (I), <em lang="it">tu</em> (you), <em lang="it">lui/lei</em> (he/she, and formal
+                <em lang="it">Lei</em> for "you"), <em lang="it">noi</em> (we), <em lang="it">voi</em> (you, plural) and
+                <em lang="it">loro</em> (they). The ending already shows the person, so the pronoun is normally left out:
+                <em lang="it">parlo</em> means "I speak".
+            </dd>
+
+            <dt>Simple and compound tenses</dt>
+            <dd>
+                Simple tenses are one word (<em lang="it">parlo, parlavo, parlerò</em>). Compound tenses combine the auxiliary
+                <em lang="it">avere</em> or <em lang="it">essere</em> with the past participle (<em lang="it">ho parlato, sono andato</em>).
+                Every simple tense has a compound partner: the auxiliary takes that simple tense.
+            </dd>
+
+            <dt><span lang="it">Avere</span> or <span lang="it">essere</span>?</dt>
+            <dd>
+                Most verbs use <em lang="it">avere</em>: <em lang="it">ho mangiato</em>. <em lang="it">Essere</em> is used with most verbs of
+                movement and change of state (<em lang="it">andare, venire, partire, arrivare, nascere, morire, diventare</em>), with
+                <em lang="it">essere, stare</em> and <em lang="it">rimanere</em>, and with all reflexive verbs. With <em lang="it">essere</em>
+                the past participle agrees with the subject like an adjective: <em lang="it">Marco è andato, Anna è andata,
+                siamo andati, le ragazze sono andate</em>. That is why the tables show <em lang="it">andato/a</em> and <em lang="it">andati/e</em>.
+                Some verbs take both, depending on the meaning: <em lang="it">ho corso</em> (I ran) but <em lang="it">sono corso a casa</em> (I ran home).
+            </dd>
+
+            <dt>Spelling changes that are still regular</dt>
+            <dd>
+                <em lang="it">-care</em> and <em lang="it">-gare</em> add an <em>h</em> before <em>e</em> and <em>i</em> to keep the hard sound
+                (<em lang="it">cercare → cerchi, cercherò; pagare → paghiamo</em>). <em lang="it">-ciare</em> and <em lang="it">-giare</em>
+                drop the <em>i</em> when the ending starts with <em>e</em> or <em>i</em> (<em lang="it">mangiare → mangi, mangerò</em>), and
+                <em lang="it">-iare</em> verbs don't double the <em>i</em> (<em lang="it">studiare → studi, studiamo</em>).
+            </dd>
+
+            <dt>What the red forms mean</dt>
+            <dd>
+                Coniuga builds the regular form for every slot from the verb's class and compares it with the real form. Forms that differ
+                are shown in <span class="irr">red</span>. The spelling changes above don't count as irregular. The comparison can also
+                catch mistakes in the source data: a verb whose forms are almost all red gets a warning.
+            </dd>
+        </dl>
+    </section>
+
+    @foreach (var mood in Moods)
+    {
+        <section id="@mood.Id" class="guide-section">
+            <h2>@mood.Name <small>@mood.English</small></h2>
+            <p class="mood-intro">@((MarkupString)mood.Intro)</p>
+
+            @foreach (var t in mood.Tenses)
+            {
+                <div id="@t.Id" class="tense-guide @(t.Compound ? "compound" : "")">
+                    <h3>@t.Name <small>@t.English</small></h3>
+                    <p><strong>Used for:</strong> @((MarkupString)t.Usage)</p>
+                    <p><strong>Formed:</strong> @((MarkupString)t.Formation)</p>
+                    @if (t.Endings is not null)
+                    {
+                        <table class="endings">
+                            <thead>
+                                <tr><th></th><th lang="it">parlare</th><th lang="it">credere</th><th lang="it">dormire</th></tr>
+                            </thead>
+                            <tbody>
+                                @for (var p = 0; p < t.Endings.Length; p++)
+                                {
+                                    <tr>
+                                        <th scope="row" lang="it">@t.Pronouns[p]</th>
+                                        @foreach (var form in t.Endings[p])
+                                        {
+                                            <td lang="it">@Stem(form)<b>@Ending(form)</b></td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    <ul class="examples">
+                        @foreach (var (it, en) in t.Examples)
+                        {
+                            <li><span lang="it">@it</span> <span class="en">@en</span></li>
+                        }
+                    </ul>
+                    @if (Links.TryGetValue(t.Id, out var verbs))
+                    {
+                        <p class="see">See it in: @foreach (var v in verbs) { <a href="verb/@v">@v</a><span class="comma">, </span> }</p>
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    <section id="forme-indefinite" class="guide-section">
+        <h2>Infinitive, gerund and participles <small>forme indefinite</small></h2>
+        <p class="mood-intro">These forms don't change for the person.</p>
+
+        <div id="infinito" class="tense-guide">
+            <h3>infinito <small>infinitive</small></h3>
+            <p>
+                <strong>Used for:</strong> the dictionary form; after modal verbs (<em lang="it">voglio, posso, devo</em>), after
+                prepositions, and as a noun. The <span id="infinito-passato"><em lang="it">infinito passato</em></span>
+                (<em lang="it">avere parlato, essere andato</em>) describes something done before: often after <em lang="it">dopo</em>.
+            </p>
+            <ul class="examples">
+                <li><span lang="it">Voglio imparare l'italiano.</span> <span class="en">I want to learn Italian.</span></li>
+                <li><span lang="it">Dopo aver mangiato, siamo usciti.</span> <span class="en">After eating, we went out.</span></li>
+            </ul>
+        </div>
+
+        <div id="gerundio" class="tense-guide">
+            <h3>gerundio <small>gerund</small></h3>
+            <p>
+                <strong>Used for:</strong> how, why or while something happens, and with <em lang="it">stare</em> for an action in progress
+                (<em lang="it">sto leggendo</em> = I am reading). Endings: <em lang="it">-ando</em> for <em lang="it">-are</em> verbs,
+                <em lang="it">-endo</em> for the others. The <span id="gerundio-passato"><em lang="it">gerundio passato</em></span>
+                (<em lang="it">avendo parlato, essendo andato</em>) means "having done".
+            </p>
+            <ul class="examples">
+                <li><span lang="it">Sto leggendo un libro.</span> <span class="en">I'm reading a book.</span></li>
+                <li><span lang="it">Sbagliando s'impara.</span> <span class="en">You learn by making mistakes.</span></li>
+                <li><span lang="it">Avendo finito il lavoro, è tornato a casa.</span> <span class="en">Having finished work, he went home.</span></li>
+            </ul>
+        </div>
+
+        <div id="participio-presente" class="tense-guide">
+            <h3>participio presente <small>present participle</small></h3>
+            <p>
+                <strong>Used for:</strong> today almost only as an adjective or a noun: <em lang="it">interessante</em> (interesting),
+                <em lang="it">cantante</em> (singer), <em lang="it">presidente</em>. Endings: <em lang="it">-ante</em> for
+                <em lang="it">-are</em> verbs, <em lang="it">-ente</em> (sometimes <em lang="it">-iente</em>) for the others.
+            </p>
+        </div>
+
+        <div id="participio-passato" class="tense-guide">
+            <h3>participio passato <small>past participle</small></h3>
+            <p>
+                <strong>Used for:</strong> all compound tenses, the passive (<em lang="it">essere</em> + participle), and as an adjective.
+                Regular endings: <em lang="it">-ato, -uto, -ito</em> (<em lang="it">parlato, creduto, dormito</em>). Many common
+                <em lang="it">-ere</em> verbs have an irregular one: <em lang="it">fatto, detto, preso, messo, visto, scritto</em>.
+            </p>
+            <ul class="examples">
+                <li><span lang="it">La lettera è stata scritta da Anna.</span> <span class="en">The letter was written by Anna.</span></li>
+                <li><span lang="it">una porta aperta</span> <span class="en">an open door</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="riflessivi" class="guide-section">
+        <h2>Reflexive verbs <small>verbi riflessivi</small></h2>
+        <p>
+            Reflexive verbs end in <em lang="it">-arsi, -ersi, -irsi</em> (<em lang="it">lavarsi</em> = to wash oneself). They use the pronouns
+            <em lang="it">mi, ti, si, ci, vi, si</em>. The pronoun goes before a conjugated verb (<em lang="it">mi lavo</em>) and is attached
+            to the end of the infinitive (<em lang="it">lavarsi</em>), the gerund (<em lang="it">lavandosi</em>) and the
+            <em>tu/noi/voi</em> imperative (<em lang="it">lavati! laviamoci! lavatevi!</em>). Compound tenses always use
+            <em lang="it">essere</em>: <em lang="it">mi sono lavato/a</em>.
+        </p>
+        <p class="see">See it in: <a href="verb/lavarsi">lavarsi</a>, <a href="verb/alzarsi">alzarsi</a>, <a href="verb/divertirsi">divertirsi</a></p>
+    </section>
+</article>
+
+@code {
+    private sealed record GuideTense(
+        string Id, string Name, string English, bool Compound, string Usage, string Formation,
+        string[] Pronouns, string[][]? Endings, (string It, string En)[] Examples);
+
+    private sealed record GuideMood(string Id, string Name, string English, string Intro, GuideTense[] Tenses);
+
+    private static readonly string[] Io = ["io", "tu", "lui/lei", "noi", "voi", "loro"];
+    private static readonly string[] CheIo = ["che io", "che tu", "che lui/lei", "che noi", "che voi", "che loro"];
+    private static readonly string[] Imp = ["(tu)", "(Lei)", "(noi)", "(voi)", "(Loro)"];
+
+    // "parl|o" = stem + ending; the ending is shown in bold.
+    private static string Stem(string f) => f.Split('|')[0];
+    private static string Ending(string f) => f.Contains('|') ? f.Split('|')[1] : "";
+
+    private static string[][] Rows(string[] are, string[] ere, string[] ire) =>
+        are.Select((_, i) => new[] { "parl|" + are[i], "cred|" + ere[i], "dorm|" + ire[i] }).ToArray();
+
+    private const string CompoundNote = "Every compound tense uses the same pattern: the auxiliary in the matching simple tense plus the past participle.";
+
+    private static readonly GuideMood[] Moods =
+    [
+        new("indicativo", "Indicativo", "indicative",
+            "The mood of facts: what happens, happened or will happen. Most of what you say and read is in the indicative.",
+        [
+            new("indicativo-presente", "presente", "present", false,
+                "what is happening now, habits and general truths, and often the near future. With <em lang=\"it\">da</em> it also says how long something has been going on.",
+                "stem + present endings.",
+                Io, Rows(["o", "i", "a", "iamo", "ate", "ano"], ["o", "i", "e", "iamo", "ete", "ono"], ["o", "i", "e", "iamo", "ite", "ono"]),
+                [("Parlo italiano.", "I speak Italian."),
+                 ("Ogni mattina prendo il caffè al bar.", "Every morning I have coffee at the bar."),
+                 ("Domani parto per Roma.", "I'm leaving for Rome tomorrow."),
+                 ("Studio italiano da due anni.", "I have been studying Italian for two years.")]),
+            new("indicativo-passato-prossimo", "passato prossimo", "present perfect", true,
+                "a completed action in the past. It is the everyday past tense of spoken Italian, and covers both English \"I ate\" and \"I have eaten\".",
+                "present of <em lang=\"it\">avere</em>/<em lang=\"it\">essere</em> + past participle. " + CompoundNote,
+                Io, null,
+                [("Ho mangiato una pizza.", "I ate / have eaten a pizza."),
+                 ("Ieri siamo andati al mare.", "Yesterday we went to the seaside."),
+                 ("Non ho mai visto Venezia.", "I have never seen Venice.")]),
+            new("indicativo-imperfetto", "imperfetto", "imperfect", false,
+                "the past seen from the inside: what used to happen, what was going on, and descriptions of how things were. It sets the scene; the <em lang=\"it\">passato prossimo</em> tells what happened in it.",
+                "stem + <em lang=\"it\">-avo/-evo/-ivo</em> endings. Very few verbs are irregular here (<em lang=\"it\">essere: ero</em>; <em lang=\"it\">fare: facevo</em>).",
+                Io, Rows(["avo", "avi", "ava", "avamo", "avate", "avano"], ["evo", "evi", "eva", "evamo", "evate", "evano"], ["ivo", "ivi", "iva", "ivamo", "ivate", "ivano"]),
+                [("Da bambino giocavo a calcio.", "As a child I used to play football."),
+                 ("Pioveva e faceva freddo.", "It was raining and it was cold."),
+                 ("Mentre cucinavo, è arrivato Marco.", "While I was cooking, Marco arrived.")]),
+            new("indicativo-trapassato-prossimo", "trapassato prossimo", "pluperfect", true,
+                "something that had already happened before another past event (English \"had done\").",
+                "imperfect of <em lang=\"it\">avere</em>/<em lang=\"it\">essere</em> + past participle.",
+                Io, null,
+                [("Quando sono arrivato, il treno era già partito.", "When I arrived, the train had already left."),
+                 ("Non avevo mai visto il mare.", "I had never seen the sea.")]),
+            new("indicativo-passato-remoto", "passato remoto", "past historic", false,
+                "completed events in a past that is cut off from the present: history, biographies, novels and fairy tales. In speech it is common in Tuscany and the south; elsewhere people say the <em lang=\"it\">passato prossimo</em>.",
+                "stem + past historic endings. Many <em lang=\"it\">-ere</em> verbs are irregular in <em>io</em>, <em>lui/lei</em> and <em>loro</em> (<em lang=\"it\">prendere: presi, prese, presero</em>), and regular <em lang=\"it\">-ere</em> verbs often have two forms (<em lang=\"it\">credei/credetti</em>).",
+                Io, Rows(["ai", "asti", "ò", "ammo", "aste", "arono"], ["ei", "esti", "é", "emmo", "este", "erono"], ["ii", "isti", "ì", "immo", "iste", "irono"]),
+                [("Dante nacque a Firenze nel 1265.", "Dante was born in Florence in 1265."),
+                 ("Il principe sposò la principessa.", "The prince married the princess.")]),
+            new("indicativo-trapassato-remoto", "trapassato remoto", "past anterior", true,
+                "almost only in literary writing: something that happened just before another event in the <em lang=\"it\">passato remoto</em>, after <em lang=\"it\">dopo che, appena, quando</em>.",
+                "past historic of <em lang=\"it\">avere</em>/<em lang=\"it\">essere</em> + past participle.",
+                Io, null,
+                [("Dopo che ebbe finito la cena, uscì.", "When he had finished dinner, he went out.")]),
+            new("indicativo-futuro-semplice", "futuro semplice", "future", false,
+                "the future, and guesses about the present (\"it's probably…\").",
+                "infinitive without the final <em>-e</em> + future endings; <em lang=\"it\">-are</em> verbs change <em>a</em> to <em>e</em> (<em lang=\"it\">parlare → parlerò</em>). Irregular verbs usually shorten the stem (<em lang=\"it\">andrò, avrò, sarò, verrò</em>).",
+                Io, Rows(["erò", "erai", "erà", "eremo", "erete", "eranno"], ["erò", "erai", "erà", "eremo", "erete", "eranno"], ["irò", "irai", "irà", "iremo", "irete", "iranno"]),
+                [("Domani pioverà.", "It will rain tomorrow."),
+                 ("L'anno prossimo andrò in Italia.", "Next year I'll go to Italy."),
+                 ("Dov'è Marco? Sarà a casa.", "Where's Marco? He's probably at home.")]),
+            new("indicativo-futuro-anteriore", "futuro anteriore", "future perfect", true,
+                "something that will be finished before a moment in the future, and guesses about the past.",
+                "future of <em lang=\"it\">avere</em>/<em lang=\"it\">essere</em> + past participle.",
+                Io, null,
+                [("Quando avrai finito, usciremo.", "When you have finished, we'll go out."),
+                 ("Avrà perso il treno.", "He has probably missed the train.")]),
+        ]),
+        new("congiuntivo", "Congiuntivo", "subjunctive",
+            "The mood of the subjective: opinions, doubts, wishes, fears and feelings. It appears mostly after <em lang=\"it\">che</em> when the main clause expresses one of these (<em lang=\"it\">penso che, credo che, spero che, voglio che, è importante che</em>), and after conjunctions such as <em lang=\"it\">benché, sebbene, affinché, prima che</em>. The tables show it with <em lang=\"it\">che</em> for that reason.",
+        [
+            new("congiuntivo-presente", "presente", "present", false,
+                "the present or future in a subordinate clause that needs the subjunctive.",
+                "stem + present subjunctive endings. The three singular forms are the same, so the pronoun is often kept to make it clear.",
+                CheIo, Rows(["i", "i", "i", "iamo", "iate", "ino"], ["a", "a", "a", "iamo", "iate", "ano"], ["a", "a", "a", "iamo", "iate", "ano"]),
+                [("Penso che sia una buona idea.", "I think it's a good idea."),
+                 ("Spero che tu stia bene.", "I hope you're well."),
+                 ("È importante che arriviate in orario.", "It's important that you arrive on time.")]),
+            new("congiuntivo-passato", "passato", "perfect", true,
+                "a past action in a clause that needs the subjunctive, when the main verb is in the present.",
+                "present subjunctive of <em lang=\"it\">avere</em>/<em lang=\"it\">essere</em> + past participle.",
+                CheIo, null,
+                [("Credo che abbia già mangiato.", "I think he has already eaten."),
+                 ("Sono contento che siate venuti.", "I'm glad you came.")]),
+            new("congiuntivo-imperfetto", "imperfetto", "imperfect", false,
+                "the subjunctive after a main verb in the past or the conditional, and in the \"if\" part of hypothetical sentences (<em lang=\"it\">se avessi…</em>).",
+                "stem + <em lang=\"it\">-assi/-essi/-issi</em> endings.",
+                CheIo, Rows(["assi", "assi", "asse", "assimo", "aste", "assero"], ["essi", "essi", "esse", "essimo", "este", "essero"], ["issi", "issi", "isse", "issimo", "iste", "issero"]),
+                [("Pensavo che fosse vero.", "I thought it was true."),
+                 ("Se avessi tempo, viaggerei di più.", "If I had time, I would travel more."),
+                 ("Vorrei che tu restassi.", "I would like you to stay.")]),
+            new("congiuntivo-trapassato", "trapassato", "pluperfect", true,
+                "an earlier past in a clause that needs the subjunctive, and the \"if\" part of hypotheses about the past.",
+                "imperfect subjunctive of <em lang=\"it\">avere</em>/<em lang=\"it\">essere</em> + past participle.",
+                CheIo, null,
+                [("Se avessi saputo, sarei venuto.", "If I had known, I would have come."),
+                 ("Pensavo che fossero già partiti.", "I thought they had already left.")]),
+        ]),
+        new("condizionale", "Condizionale", "conditional",
+            "The mood of \"would\": polite requests, wishes, advice and the consequence in hypothetical sentences.",
+        [
+            new("condizionale-presente", "presente", "present", false,
+                "polite requests and wishes, advice, and what would happen if a condition were true.",
+                "the same stem as the future + conditional endings (<em lang=\"it\">parlerò → parlerei</em>, <em lang=\"it\">andrò → andrei</em>).",
+                Io, Rows(["erei", "eresti", "erebbe", "eremmo", "ereste", "erebbero"], ["erei", "eresti", "erebbe", "eremmo", "ereste", "erebbero"], ["irei", "iresti", "irebbe", "iremmo", "ireste", "irebbero"]),
+                [("Vorrei un caffè, per favore.", "I would like a coffee, please."),
+                 ("Potresti aiutarmi?", "Could you help me?"),
+                 ("Al tuo posto, non lo farei.", "If I were you, I wouldn't do it.")]),
+            new("condizionale-passato", "passato", "perfect", true,
+                "what would have happened, regrets and missed chances. It is also the future seen from the past, where English uses \"would\".",
+                "conditional of <em lang=\"it\">avere</em>/<em lang=\"it\">essere</em> + past participle.",
+                Io, null,
+                [("Sarei venuto volentieri.", "I would gladly have come."),
+                 ("Avresti dovuto dirmelo.", "You should have told me."),
+                 ("Ha detto che sarebbe arrivato alle otto.", "He said he would arrive at eight.")]),
+        ]),
+        new("imperativo", "Imperativo", "imperative",
+            "The mood of commands, instructions and invitations.",
+        [
+            new("imperativo-imperativo", "imperativo", "imperative", false,
+                "telling someone to do something. The polite <em lang=\"it\">Lei</em> and <em lang=\"it\">Loro</em> forms are borrowed from the present subjunctive, and so is the <em>noi</em> form from the present. The negative <em>tu</em> form is <em lang=\"it\">non</em> + infinitive (<em lang=\"it\">non parlare!</em>).",
+                "the forms below. Pronouns are attached to the <em>tu, noi, voi</em> forms (<em lang=\"it\">lavati, diteglielo</em>) but come before <em lang=\"it\">Lei</em> forms (<em lang=\"it\">si accomodi</em>).",
+                Imp, Rows(["a", "i", "iamo", "ate", "ino"], ["i", "a", "iamo", "ete", "ano"], ["i", "a", "iamo", "ite", "ano"]),
+                [("Parla più lentamente, per favore!", "Speak more slowly, please!"),
+                 ("Venite qui!", "Come here! (to several people)"),
+                 ("Non toccare!", "Don't touch!"),
+                 ("Si accomodi.", "Please have a seat. (formal)")]),
+        ]),
+    ];
+
+    private static readonly Dictionary<string, string[]> Links = new()
+    {
+        ["indicativo-presente"] = ["parlare", "capire", "andare"],
+        ["indicativo-passato-prossimo"] = ["mangiare", "andare"],
+        ["indicativo-imperfetto"] = ["essere", "fare"],
+        ["indicativo-passato-remoto"] = ["prendere", "nascere", "credere"],
+        ["indicativo-futuro-semplice"] = ["cercare", "andare", "venire"],
+        ["congiuntivo-presente"] = ["essere", "stare", "andare"],
+        ["congiuntivo-imperfetto"] = ["avere", "essere", "fare"],
+        ["condizionale-presente"] = ["volere", "potere"],
+        ["imperativo-imperativo"] = ["dire", "andare", "lavarsi"],
+    };
+
+    // Blazor doesn't scroll to a #fragment when navigating, so do it on arrival and on in-page links.
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await ScrollToFragment(Nav.Uri);
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e) => await ScrollToFragment(e.Location);
+
+    private async Task ScrollToFragment(string uri)
+    {
+        var fragment = new Uri(uri).Fragment.TrimStart('#');
+        if (fragment.Length > 0) await JS.InvokeVoidAsync("coniuga.scrollToId", fragment);
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

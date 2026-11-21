@@ -1,0 +1,51 @@
+﻿@page "/"
+@inject VerbDatabase Db
+@inject NavigationManager Nav
+
+<PageTitle>Coniuga · Italian verb conjugations</PageTitle>
+
+<section class="hero">
+    <h1>Italian verb conjugations</h1>
+    <p class="lede">
+        @Db.VerbCount.ToString("N0") verbs with every simple and compound tense, and irregular forms highlighted.
+        Search by infinitive, or by any form, like <em>vado</em>, <em>fui</em> or <em>tenga</em>.
+    </p>
+    <SearchBox />
+    <div class="hero-links">
+        <button class="link-button" @onclick="Random">Random verb →</button>
+        <a href="guide">What do all the tenses mean? →</a>
+    </div>
+</section>
+
+<section class="quick">
+    <h2>Common verbs</h2>
+    <div class="chips">
+        @foreach (var v in Common)
+        {
+            <a class="chip" href="verb/@v">@v</a>
+        }
+    </div>
+    <h2>One of each pattern</h2>
+    <div class="chips">
+        <a class="chip" href="verb/parlare">parlare <small>-are</small></a>
+        <a class="chip" href="verb/credere">credere <small>-ere</small></a>
+        <a class="chip" href="verb/dormire">dormire <small>-ire</small></a>
+        <a class="chip" href="verb/capire">capire <small>-ire, -isc-</small></a>
+        <a class="chip" href="verb/cercare">cercare <small>-care</small></a>
+        <a class="chip" href="verb/mangiare">mangiare <small>-giare</small></a>
+        <a class="chip" href="verb/lavarsi">lavarsi <small>reflexive</small></a>
+    </div>
+</section>
+
+@code {
+    private static readonly string[] Common =
+    [
+        "essere", "avere", "fare", "andare", "venire", "dire", "dare", "stare", "potere", "volere",
+        "dovere", "sapere", "vedere", "prendere", "mettere", "uscire", "rimanere", "bere", "tenere", "piacere",
+    ];
+
+    private void Random()
+    {
+        if (Db.RandomInfinitive() is { } v) Nav.NavigateTo("verb/" + Uri.EscapeDataString(v));
+    }
+}

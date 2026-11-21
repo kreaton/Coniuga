@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/.github/" />
+  <Folder Name="/.github/workflows/">
+    <File Path=".github/workflows/deploy.yml" />
+  </Folder>
+  <Project Path="src/Coniuga/Coniuga.csproj" />
+  <Project Path="src/Coniuga.DataExport/Coniuga.DataExport.csproj" />
+</Solution>

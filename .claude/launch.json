@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Coniuga",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/Coniuga", "--launch-profile", "http", "--no-launch-browser"],
+      "port": 5038
+    }
+  ]
+}
