@@ -175,7 +175,7 @@ else
         var key = Uri.UnescapeDataString(Infinitive).Trim().ToLowerInvariant();
         _verb = Db.GetVerb(key);
         _view = _verb is { HasConjugation: true } ? ConjugationBuilder.Build(_verb, Db.AuxiliaryForms()) : null;
-        _ipa = _verb?.Pronunciations.FirstOrDefault(p => p.StartsWith("IPA"))?.Split(':', 2).Last().Trim();
+        _ipa = _verb?.Pronunciations.FirstOrDefault();
         _suggestions = _verb is null && key.Length > 2 ? Db.SearchInfinitives(key[..^1], 8) : [];
     }
 
