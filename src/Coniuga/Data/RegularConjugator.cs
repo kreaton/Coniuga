@@ -1,4 +1,4 @@
-namespace Coniuga.DataExport;
+namespace Coniuga.Data;
 
 public enum VerbClass { Are, Ere, Ire, IreIsc, IreMixed, Other }
 
@@ -75,27 +75,27 @@ public static class RegularConjugator
             var e = Endings(c);
             for (var p = 1; p <= 6; p++)
             {
-                Add(Tenses.Present, p, J(stem, e.Present[p - 1], c));
-                Add(Tenses.Imperfect, p, J(stem, e.Imperfect[p - 1], c));
-                Add(Tenses.PastHistoric, p, J(stem, e.PastHistoric[p - 1], c));
-                Add(Tenses.Future, p, J(stem, e.Future[p - 1], c));
-                Add(Tenses.Conditional, p, J(stem, e.Conditional[p - 1], c));
-                Add(Tenses.SubjPresent, p, J(stem, e.SubjPresent[p - 1], c));
-                Add(Tenses.SubjImperfect, p, J(stem, e.SubjImperfect[p - 1], c));
+                Add(TenseId.Present, p, J(stem, e.Present[p - 1], c));
+                Add(TenseId.Imperfect, p, J(stem, e.Imperfect[p - 1], c));
+                Add(TenseId.PastHistoric, p, J(stem, e.PastHistoric[p - 1], c));
+                Add(TenseId.Future, p, J(stem, e.Future[p - 1], c));
+                Add(TenseId.Conditional, p, J(stem, e.Conditional[p - 1], c));
+                Add(TenseId.SubjPresent, p, J(stem, e.SubjPresent[p - 1], c));
+                Add(TenseId.SubjImperfect, p, J(stem, e.SubjImperfect[p - 1], c));
             }
-            Add(Tenses.Gerund, 0, J(stem, e.Gerund, c));
-            Add(Tenses.PresentParticiple, 0, J(stem, e.PresentParticiple, c));
-            Add(Tenses.PastParticiple, 0, J(stem, e.PastParticiple, c));
-            Add(Tenses.Imperative, 2, J(stem, e.ImperativeS2, c));
+            Add(TenseId.Gerund, 0, J(stem, e.Gerund, c));
+            Add(TenseId.PresentParticiple, 0, J(stem, e.PresentParticiple, c));
+            Add(TenseId.PastParticiple, 0, J(stem, e.PastParticiple, c));
+            Add(TenseId.Imperative, 2, J(stem, e.ImperativeS2, c));
         }
 
         // Imperative borrows from present indicative / subjunctive.
-        Add(Tenses.Imperative, 3, map[new(Tenses.SubjPresent, 3, false)]);
-        Add(Tenses.Imperative, 4, map[new(Tenses.Present, 4, false)]);
-        Add(Tenses.Imperative, 5, map[new(Tenses.Present, 5, false)]);
-        Add(Tenses.Imperative, 6, map[new(Tenses.SubjPresent, 6, false)]);
-        Add(Tenses.Infinitive, 0, [baseInf]);
-        Add(Tenses.Imperative, 2, ["non " + baseInf], negative: true);
+        Add(TenseId.Imperative, 3, map[new(TenseId.SubjPresent, 3, false)]);
+        Add(TenseId.Imperative, 4, map[new(TenseId.Present, 4, false)]);
+        Add(TenseId.Imperative, 5, map[new(TenseId.Present, 5, false)]);
+        Add(TenseId.Imperative, 6, map[new(TenseId.SubjPresent, 6, false)]);
+        Add(TenseId.Infinitive, 0, [baseInf]);
+        Add(TenseId.Imperative, 2, ["non " + baseInf], negative: true);
 
         return reflexive ? MakeReflexive(map, infinitive, baseInf) : map;
     }
@@ -107,14 +107,14 @@ public static class RegularConjugator
         {
             IEnumerable<string> mapped = slot switch
             {
-                { Tense: Tenses.Infinitive } => [infinitive],
-                { Tense: Tenses.Gerund or Tenses.PresentParticiple } => forms.Select(f => f + "si"),
-                { Tense: Tenses.PastParticiple } => forms.Concat(forms.Select(f => f + "si")),
-                { Tense: Tenses.Imperative, Negative: true } => ["non ti " + baseInf, "non " + baseInf[..^1] + "ti"],
-                { Tense: Tenses.Imperative, Person: 2 } => forms.Select(f => f + "ti"),
-                { Tense: Tenses.Imperative, Person: 4 } => forms.Select(f => f + "ci"),
-                { Tense: Tenses.Imperative, Person: 5 } => forms.Select(f => f + "vi"),
-                { Tense: Tenses.Imperative } => forms.Select(f => "si " + f),
+                { Tense: TenseId.Infinitive } => [infinitive],
+                { Tense: TenseId.Gerund or TenseId.PresentParticiple } => forms.Select(f => f + "si"),
+                { Tense: TenseId.PastParticiple } => forms.Concat(forms.Select(f => f + "si")),
+                { Tense: TenseId.Imperative, Negative: true } => ["non ti " + baseInf, "non " + baseInf[..^1] + "ti"],
+                { Tense: TenseId.Imperative, Person: 2 } => forms.Select(f => f + "ti"),
+                { Tense: TenseId.Imperative, Person: 4 } => forms.Select(f => f + "ci"),
+                { Tense: TenseId.Imperative, Person: 5 } => forms.Select(f => f + "vi"),
+                { Tense: TenseId.Imperative } => forms.Select(f => "si " + f),
                 _ => forms.Select(f => ReflexivePronouns[slot.Person] + " " + f),
             };
             r[slot] = new HashSet<string>(mapped, StringComparer.Ordinal);
