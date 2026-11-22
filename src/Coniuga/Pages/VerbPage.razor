@@ -28,7 +28,7 @@ else
                 @if (_verb.ConjugationClass is { } cls && cls != "other") { <span class="badge">@ClassLabel(cls)</span> }
                 @if (_verb.IsIrregular == true)
                 {
-                    <span class="badge irr">irregular · @_verb.IrregularForms forms</span>
+                    <span class="badge irr">irregular · @_verb.IrregularForms @(_verb.IrregularForms == 1 ? "form" : "forms")</span>
                 }
                 else if (_verb.IsIrregular == false)
                 {
