@@ -155,6 +155,10 @@ The app has real routes (`/verb/andare`, `/guide`), so the `<base href>` can't b
 workflow sets it to `/Coniuga/` and copies `index.html` to `404.html`, so that deep links and reloads
 work on GitHub Pages.
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each deployed version. It is rebuilt from the commit history after every deploy (`.github/workflows/changelog.yml`).
+
 ## License & Authorship
 
 The code in this repository is distributed under the terms of the [MIT License](LICENSE).
